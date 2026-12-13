@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveWorth — 5-Year Car Cost of Ownership System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <!-- Top Navbar -->
+  <nav class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="h-3 w-3 rounded-full bg-indigo-500"></span>
+          <span class="font-bold text-lg tracking-tight">DriveWorth</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">5-Year TCO Engine</span>
+        </div>
+        <p class="text-xs text-slate-400">BSEE-26A Final Project • M. Abdullah (26051) & M. Abdullah Gondal (26091)</p>
+      </div>
+
+      <div id="authSection" class="flex items-center gap-3">
+        <button onclick="openAuthModal('login')" class="px-3 py-1.5 text-sm rounded-lg border border-slate-700 hover:bg-slate-800">Log In</button>
+        <button onclick="openAuthModal('register')" class="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium">Sign Up</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Parameter Controls -->
+    <section class="bg-slate-900 border
