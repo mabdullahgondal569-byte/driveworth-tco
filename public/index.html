@@ -29,4 +29,330 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
     <!-- Parameter Controls -->
-    <section class="bg-slate-900 border
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Ownership & Commute Parameters</h2>
+        <button onclick="saveCurrentComparison()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-medium">
+          + Save Comparison to Account
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="text-slate-400">Daily Commute Distance</span>
+            <span id="dailyKmLabel" class="font-semibold text-indigo-400">45 km/day</span>
+          </div>
+          <input id="dailyKmInput" type="range" min="10" max="150" value="45" class="w-full accent-indigo-500" oninput="updateParams()" />
+          <p class="text-xs text-slate-500 mt-1">Annual: <span id="annualKmLabel">16,425</span> km/year</p>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="text-slate-400">Petrol Price (PKR/Liter)</span>
+            <span id="petrolLabel" class="font-semibold text-indigo-400">Rs. 265 / L</span>
+          </div>
+          <input id="petrolInput" type="range" min="200" max="350" value="265" class="w-full accent-indigo-500" oninput="updateParams()" />
+          <p class="text-xs text-slate-500 mt-1">5-Year Horizon: 60 Months</p>
+        </div>
+
+        <div>
+          <label class="block text-sm text-slate-400 mb-1">Driving Condition</label>
+          <select id="drivingModeInput" onchange="updateParams()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+            <option value="mixed" selected>Mixed (60% City / 40% Highway)</option>
+            <option value="city">Heavy City Traffic</option>
+            <option value="highway">Highway / Motorway</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Vehicle Selectors -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-5 border-t border-slate-800">
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Vehicle 1</label>
+          <select id="carSelect0" onchange="runComparison()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Vehicle 2</label>
+          <select id="carSelect1" onchange="runComparison()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Vehicle 3</label>
+          <select id="carSelect2" onchange="runComparison()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Comparison Cards -->
+    <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></section>
+
+    <!-- Visual Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h3 class="text-sm font-semibold text-slate-300 mb-3">5-Year Net Cost Breakdown (PKR)</h3>
+        <canvas id="breakdownChart" height="210"></canvas>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h3 class="text-sm font-semibold text-slate-300 mb-3">Cumulative Cash Outflow (Years 1–5)</h3>
+        <canvas id="cumulativeChart" height="210"></canvas>
+      </div>
+    </section>
+
+    <!-- Saved Comparisons Drawer -->
+    <section id="savedSection" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-3">Your Saved Comparisons (PostgreSQL Persisted)</h3>
+      <div id="savedList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
+    </section>
+  </main>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 id="authTitle" class="text-lg font-bold">Log In</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <input id="authName" type="text" placeholder="Full Name" class="hidden w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <input id="authEmail" type="email" placeholder="Email Address" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <input id="authPassword" type="password" placeholder="Password" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <p id="authError" class="text-xs text-rose-400 hidden"></p>
+      <button onclick="submitAuth()" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium text-sm">Continue</button>
+    </div>
+  </div>
+
+  <script>
+    let vehicles = [];
+    let authMode = 'login';
+    let breakdownChartInstance = null;
+    let cumulativeChartInstance = null;
+
+    const formatPKR = (num) => 'Rs. ' + Number(num).toLocaleString('en-PK');
+
+    async function init() {
+      renderAuthUI();
+      const res = await fetch('/api/vehicles');
+      vehicles = await res.json();
+
+      [0, 1, 2].forEach((slotIdx) => {
+        const select = document.getElementById(`carSelect${slotIdx}`);
+        select.innerHTML = vehicles.map((v) =>
+          `<option value="${v.id}">${v.make} ${v.model} ${v.variant} (${formatPKR(v.purchase_price_pkr)})</option>`
+        ).join('');
+      });
+
+      if (vehicles.length >= 7) {
+        document.getElementById('carSelect0').value = vehicles[2].id;
+        document.getElementById('carSelect1').value = vehicles[5].id;
+        document.getElementById('carSelect2').value = vehicles[6].id;
+      }
+      runComparison();
+      if (localStorage.getItem('dw_token')) loadSavedComparisons();
+    }
+
+    function updateParams() {
+      const km = Number(document.getElementById('dailyKmInput').value);
+      const petrol = Number(document.getElementById('petrolInput').value);
+      document.getElementById('dailyKmLabel').textContent = `${km} km/day`;
+      document.getElementById('annualKmLabel').textContent = (km * 365).toLocaleString();
+      document.getElementById('petrolLabel').textContent = `Rs. ${petrol} / L`;
+      runComparison();
+    }
+
+    async function runComparison() {
+      const vehicleIds = [
+        Number(document.getElementById('carSelect0').value),
+        Number(document.getElementById('carSelect1').value),
+        Number(document.getElementById('carSelect2').value)
+      ];
+      const payload = {
+        vehicleIds,
+        dailyKm: Number(document.getElementById('dailyKmInput').value),
+        petrolPrice: Number(document.getElementById('petrolInput').value),
+        drivingMode: document.getElementById('drivingModeInput').value
+      };
+
+      const res = await fetch('/api/tco/compare', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      renderCards(data.comparisons, data.recommendedVehicleId);
+      renderCharts(data.comparisons);
+    }
+
+    function renderCards(comparisons, recommendedId) {
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = comparisons.map((car) => {
+        const isBest = car.id === recommendedId;
+        const m = car.metrics;
+        return `
+          <div class="rounded-xl p-5 border ${isBest ? 'border-emerald-500 bg-slate-900 shadow-lg shadow-emerald-950/30' : 'border-slate-800 bg-slate-900'}">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h3 class="font-bold text-base">${car.make} ${car.model} ${car.variant}</h3>
+                <p class="text-xs text-slate-400">${car.category} • ${car.engine_cc}cc ${car.transmission} • ${m.effectiveKmpl} km/L</p>
+              </div>
+              ${isBest ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">BEST 5-YR VALUE</span>' : ''}
+            </div>
+
+            <div class="my-4 p-3 rounded-lg bg-slate-950 border border-slate-800">
+              <p class="text-xs text-slate-400">Net 5-Year Economic Cost (Fuel + Maint + Depr.)</p>
+              <p class="text-2xl font-bold ${isBest ? 'text-emerald-400' : 'text-indigo-400'}">${formatPKR(m.netEconomicTCO5Yr)}</p>
+            </div>
+
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between"><span class="text-slate-400">Showroom Purchase Price</span><span>${formatPKR(m.purchasePrice)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">5-Year Fuel Expenditure</span><span>${formatPKR(m.fuelCost5Yr)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">5-Year Maintenance</span><span>${formatPKR(m.maintCost5Yr)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">5-Year Depreciation Loss</span><span>${formatPKR(m.depreciationLoss5Yr)}</span></div>
+              <div class="flex justify-between pt-2 border-t border-slate-800 text-xs text-slate-400">
+                <span>Est. Resale Value (Year 5)</span><span class="text-slate-200 font-medium">${formatPKR(m.resaleValue5Yr)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCharts(comparisons) {
+      const labels = comparisons.map(c => `${c.make} ${c.model}`);
+
+      if (breakdownChartInstance) breakdownChartInstance.destroy();
+      breakdownChartInstance = new Chart(document.getElementById('breakdownChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: '5-Yr Fuel', data: comparisons.map(c => c.metrics.fuelCost5Yr), backgroundColor: '#6366f1' },
+            { label: '5-Yr Maintenance', data: comparisons.map(c => c.metrics.maintCost5Yr), backgroundColor: '#10b981' },
+            { label: '5-Yr Depreciation', data: comparisons.map(c => c.metrics.depreciationLoss5Yr), backgroundColor: '#f59e0b' }
+          ]
+        },
+        options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true } } }
+      });
+
+      const colors = ['#6366f1', '#10b981', '#f59e0b'];
+      if (cumulativeChartInstance) cumulativeChartInstance.destroy();
+      cumulativeChartInstance = new Chart(document.getElementById('cumulativeChart'), {
+        type: 'line',
+        data: {
+          labels: ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'],
+          datasets: comparisons.map((c, i) => ({
+            label: `${c.make} ${c.model}`,
+            data: c.metrics.yearlyBreakdown.map(y => y.cumulativeCashOutflow),
+            borderColor: colors[i],
+            tension: 0.25
+          }))
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function openAuthModal(mode) {
+      authMode = mode;
+      document.getElementById('authTitle').textContent = mode === 'login' ? 'Log In' : 'Create Account';
+      document.getElementById('authName').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+
+    async function submitAuth() {
+      const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+      const body = {
+        fullName: document.getElementById('authName').value,
+        email: document.getElementById('authEmail').value,
+        password: document.getElementById('authPassword').value
+      };
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const errEl = document.getElementById('authError');
+        errEl.textContent = data.error;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      localStorage.setItem('dw_token', data.token);
+      localStorage.setItem('dw_user', JSON.stringify(data.user));
+      closeAuthModal();
+      renderAuthUI();
+      loadSavedComparisons();
+    }
+
+    function logout() {
+      localStorage.removeItem('dw_token');
+      localStorage.removeItem('dw_user');
+      renderAuthUI();
+      document.getElementById('savedSection').classList.add('hidden');
+    }
+
+    function renderAuthUI() {
+      const user = JSON.parse(localStorage.getItem('dw_user') || 'null');
+      const container = document.getElementById('authSection');
+      if (user) {
+        container.innerHTML = `
+          <span class="text-xs text-slate-300">Signed in as <strong>${user.full_name}</strong></span>
+          <button onclick="logout()" class="px-3 py-1.5 text-xs rounded-lg border border-slate-700 hover:bg-slate-800">Log Out</button>
+        `;
+      } else {
+        container.innerHTML = `
+          <button onclick="openAuthModal('login')" class="px-3 py-1.5 text-sm rounded-lg border border-slate-700 hover:bg-slate-800">Log In</button>
+          <button onclick="openAuthModal('register')" class="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium">Sign Up</button>
+        `;
+      }
+    }
+
+    async function saveCurrentComparison() {
+      const token = localStorage.getItem('dw_token');
+      if (!token) return openAuthModal('login');
+
+      const title = prompt('Name this comparison (e.g., Daily Office Commute):', 'Commute Comparison');
+      if (!title) return;
+
+      const payload = {
+        title,
+        dailyKm: Number(document.getElementById('dailyKmInput').value),
+        petrolPrice: Number(document.getElementById('petrolInput').value),
+        drivingMode: document.getElementById('drivingModeInput').value,
+        vehicleIds: [0, 1, 2].map(i => Number(document.getElementById(`carSelect${i}`).value))
+      };
+
+      const res = await fetch('/api/comparisons', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) loadSavedComparisons();
+    }
+
+    async function loadSavedComparisons() {
+      const token = localStorage.getItem('dw_token');
+      if (!token) return;
+      const res = await fetch('/api/comparisons', { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const items = await res.json();
+      const sec = document.getElementById('savedSection');
+      sec.classList.remove('hidden');
+      document.getElementById('savedList').innerHTML = items.length
+        ? items.map(item => `
+            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+              <div>
+                <p class="font-medium text-slate-200">${item.title}</p>
+                <p class="text-xs text-slate-400">${item.daily_km} km/day • Rs. ${item.petrol_price_pkr}/L • ${item.driving_mode}</p>
+              </div>
+              <span class="text-xs text-indigo-400">Saved</span>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-slate-500">No saved comparisons yet. Click "+ Save Comparison to Account" above.</p>';
+    }
+
+    init();
+  </script>
+</body>
+</html>
