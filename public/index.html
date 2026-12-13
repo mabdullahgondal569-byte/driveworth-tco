@@ -3,120 +3,218 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DriveWorth — 5-Year Car Cost of Ownership System</title>
+  <title>DriveWorth — Pakistan 5-Year Car Cost of Ownership Calculator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #F4F6F8; color: #111827; }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <!-- Top Navbar -->
-  <nav class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="h-3 w-3 rounded-full bg-indigo-500"></span>
-          <span class="font-bold text-lg tracking-tight">DriveWorth</span>
-          <span class="text-xs px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">5-Year TCO Engine</span>
-        </div>
-        <p class="text-xs text-slate-400">BSEE-26A Final Project • M. Abdullah (26051) & M. Abdullah Gondal (26091)</p>
-      </div>
+<body class="min-h-screen flex flex-col">
 
-      <div id="authSection" class="flex items-center gap-3">
-        <button onclick="openAuthModal('login')" class="px-3 py-1.5 text-sm rounded-lg border border-slate-700 hover:bg-slate-800">Log In</button>
-        <button onclick="openAuthModal('register')" class="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium">Sign Up</button>
+  <!-- Top Utility Strip -->
+  <div class="bg-slate-900 text-slate-300 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span class="font-medium text-white">Pakistan Automotive TCO Benchmark (2026)</span>
+        <span class="hidden sm:inline text-slate-500">|</span>
+        <span class="hidden sm:inline">60-Month Depreciation &amp; Fuel Modeling</span>
+      </div>
+      <div class="text-slate-400">
+        ITU Lahore • BSEE-26A (Roll #26051 &amp; #26091)
       </div>
     </div>
-  </nav>
+  </div>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- Parameter Controls -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Ownership & Commute Parameters</h2>
-        <button onclick="saveCurrentComparison()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-medium">
-          + Save Comparison to Account
+  <!-- Main Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-emerald-700 flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">Drive<span class="text-emerald-700">Worth</span></span>
+          <span class="hidden md:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Ownership Analytics</span>
+        </div>
+      </a>
+
+      <div id="authSection" class="flex items-center gap-2.5">
+        <button onclick="openAuthModal('login')" class="px-3.5 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition">Sign In</button>
+        <button onclick="openAuthModal('register')" class="px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition shadow-sm">Create Account</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Editorial Page Header -->
+  <section class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7">
+      <div class="max-w-3xl">
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-1.5">5-Year Cost-to-Own Comparison</p>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          What does your next car really cost over 5 years?
+        </h1>
+        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+          Showroom sticker price is only half the story. Compare true 60-month fuel expenditure, progressive maintenance, and market resale depreciation side-by-side across popular Pakistani vehicles.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-7 flex-1 w-full">
+
+    <!-- Step 1: Commute & Fuel Assumptions -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center">1</span>
+          <h2 class="font-display font-bold text-sm text-slate-900">Configure Your Driving Profile</h2>
+        </div>
+        <button onclick="saveCurrentComparison()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white transition shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          Save Comparison
         </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Daily Distance -->
         <div>
-          <div class="flex justify-between text-sm mb-1">
-            <span class="text-slate-400">Daily Commute Distance</span>
-            <span id="dailyKmLabel" class="font-semibold text-indigo-400">45 km/day</span>
+          <div class="flex items-baseline justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Daily Commute</label>
+            <span class="text-sm font-bold text-slate-900 tabular"><span id="dailyKmLabel">45</span> km/day <span class="text-xs font-normal text-slate-500">(<span id="annualKmLabel">16,425</span> km/yr)</span></span>
           </div>
-          <input id="dailyKmInput" type="range" min="10" max="150" value="45" class="w-full accent-indigo-500" oninput="updateParams()" />
-          <p class="text-xs text-slate-500 mt-1">Annual: <span id="annualKmLabel">16,425</span> km/year</p>
+          <input id="dailyKmInput" type="range" min="10" max="150" value="45" class="w-full accent-emerald-700 cursor-pointer" oninput="updateParams()" />
+          <div class="flex gap-1.5 mt-2.5">
+            <button type="button" onclick="setKm(25)" class="px-2.5 py-1 text-xs font-medium rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700">25 km</button>
+            <button type="button" onclick="setKm(45)" class="px-2.5 py-1 text-xs font-medium rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700">45 km</button>
+            <button type="button" onclick="setKm(75)" class="px-2.5 py-1 text-xs font-medium rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700">75 km</button>
+            <button type="button" onclick="setKm(110)" class="px-2.5 py-1 text-xs font-medium rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700">110 km</button>
+          </div>
         </div>
 
+        <!-- Petrol Price -->
         <div>
-          <div class="flex justify-between text-sm mb-1">
-            <span class="text-slate-400">Petrol Price (PKR/Liter)</span>
-            <span id="petrolLabel" class="font-semibold text-indigo-400">Rs. 265 / L</span>
+          <div class="flex items-baseline justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Fuel Rate (Super Petrol)</label>
+            <span class="text-sm font-bold text-slate-900 tabular">Rs. <span id="petrolLabel">265</span> / Liter</span>
           </div>
-          <input id="petrolInput" type="range" min="200" max="350" value="265" class="w-full accent-indigo-500" oninput="updateParams()" />
-          <p class="text-xs text-slate-500 mt-1">5-Year Horizon: 60 Months</p>
+          <input id="petrolInput" type="range" min="200" max="350" value="265" class="w-full accent-emerald-700 cursor-pointer" oninput="updateParams()" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-2 tabular">
+            <span>Rs. 200</span>
+            <span>Rs. 275</span>
+            <span>Rs. 350</span>
+          </div>
         </div>
 
+        <!-- Driving Condition Segmented Control -->
         <div>
-          <label class="block text-sm text-slate-400 mb-1">Driving Condition</label>
-          <select id="drivingModeInput" onchange="updateParams()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-            <option value="mixed" selected>Mixed (60% City / 40% Highway)</option>
-            <option value="city">Heavy City Traffic</option>
-            <option value="highway">Highway / Motorway</option>
-          </select>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Traffic &amp; Route Split</label>
+          <input type="hidden" id="drivingModeInput" value="mixed" />
+          <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200" id="modeTabs">
+            <button type="button" data-mode="city" onclick="setMode('city')" class="mode-btn py-2 px-2 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">City Traffic</button>
+            <button type="button" data-mode="mixed" onclick="setMode('mixed')" class="mode-btn py-2 px-2 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">Mixed 60/40</button>
+            <button type="button" data-mode="highway" onclick="setMode('highway')" class="mode-btn py-2 px-2 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">Highway</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Adjusts real-world km/L efficiency per vehicle.</p>
         </div>
       </div>
 
-      <!-- Vehicle Selectors -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-5 border-t border-slate-800">
-        <div>
-          <label class="text-xs text-slate-400 block mb-1">Vehicle 1</label>
-          <select id="carSelect0" onchange="runComparison()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></select>
+      <!-- Step 2: Vehicle Selector Bar -->
+      <div class="px-5 py-4 bg-slate-50 border-t border-slate-200">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center">2</span>
+          <h3 class="font-display font-bold text-sm text-slate-900">Select Up to 3 Vehicles to Compare</h3>
         </div>
-        <div>
-          <label class="text-xs text-slate-400 block mb-1">Vehicle 2</label>
-          <select id="carSelect1" onchange="runComparison()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></select>
-        </div>
-        <div>
-          <label class="text-xs text-slate-400 block mb-1">Vehicle 3</label>
-          <select id="carSelect2" onchange="runComparison()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></select>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div>
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1">Vehicle A</label>
+            <select id="carSelect0" onchange="runComparison()" class="w-full bg-white border border-slate-300 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 rounded-lg px-3 py-2 text-sm font-medium text-slate-900"></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1">Vehicle B</label>
+            <select id="carSelect1" onchange="runComparison()" class="w-full bg-white border border-slate-300 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 rounded-lg px-3 py-2 text-sm font-medium text-slate-900"></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1">Vehicle C</label>
+            <select id="carSelect2" onchange="runComparison()" class="w-full bg-white border border-slate-300 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 rounded-lg px-3 py-2 text-sm font-medium text-slate-900"></select>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Side-by-Side Comparison Cards -->
+    <!-- Comparison Summary Cards -->
     <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></section>
 
-    <!-- Visual Charts -->
+    <!-- Detailed Financial Spec Sheet Table -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-base text-slate-900">5-Year Financial Ledger</h3>
+          <p class="text-xs text-slate-500">Itemized cash outflow and residual equity comparison in Pakistani Rupees (PKR)</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead id="ledgerHead" class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500"></thead>
+          <tbody id="ledgerBody" class="divide-y divide-slate-200 tabular"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Analytics Charts -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-slate-300 mb-3">5-Year Net Cost Breakdown (PKR)</h3>
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <h3 class="font-display font-bold text-base text-slate-900">5-Year Cost Structure</h3>
+        <p class="text-xs text-slate-500 mb-4">Stacked breakdown of fuel, maintenance, and depreciation loss</p>
         <canvas id="breakdownChart" height="210"></canvas>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-slate-300 mb-3">Cumulative Cash Outflow (Years 1–5)</h3>
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <h3 class="font-display font-bold text-base text-slate-900">Cumulative Out-of-Pocket Cash Flow</h3>
+        <p class="text-xs text-slate-500 mb-4">Initial showroom price plus running expenses from Year 1 to Year 5</p>
         <canvas id="cumulativeChart" height="210"></canvas>
       </div>
     </section>
 
     <!-- Saved Comparisons Drawer -->
-    <section id="savedSection" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-5">
-      <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-3">Your Saved Comparisons (PostgreSQL Persisted)</h3>
+    <section id="savedSection" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-bold text-base text-slate-900">Saved Garage Comparisons</h3>
+        <span class="text-xs text-slate-500">Synced with PostgreSQL</span>
+      </div>
       <div id="savedList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
     </section>
+
   </main>
 
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+      <span><strong>DriveWorth</strong> — Automotive Total Cost of Ownership Decision System</span>
+      <span>Developed by M. Abdullah (BSEE26051) &amp; M. Abdullah Gondal (BSEE26091) • Information Technology University, Lahore</span>
+    </div>
+  </footer>
+
   <!-- Auth Modal -->
-  <div id="authModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 id="authTitle" class="text-lg font-bold">Log In</h3>
-        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white">&times;</button>
+  <div id="authModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white border border-slate-200 rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 id="authTitle" class="font-display text-lg font-bold text-slate-900">Sign In to DriveWorth</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
-      <input id="authName" type="text" placeholder="Full Name" class="hidden w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-      <input id="authEmail" type="email" placeholder="Email Address" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-      <input id="authPassword" type="password" placeholder="Password" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-      <p id="authError" class="text-xs text-rose-400 hidden"></p>
-      <button onclick="submitAuth()" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium text-sm">Continue</button>
+      <div class="space-y-3">
+        <input id="authName" type="text" placeholder="Full Name" class="hidden w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-emerald-700" />
+        <input id="authEmail" type="email" placeholder="Email Address" class="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-emerald-700" />
+        <input id="authPassword" type="password" placeholder="Password" class="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-emerald-700" />
+      </div>
+      <p id="authError" class="text-xs text-red-600 font-medium hidden"></p>
+      <button onclick="submitAuth()" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">Continue</button>
     </div>
   </div>
 
@@ -136,7 +234,7 @@
       [0, 1, 2].forEach((slotIdx) => {
         const select = document.getElementById(`carSelect${slotIdx}`);
         select.innerHTML = vehicles.map((v) =>
-          `<option value="${v.id}">${v.make} ${v.model} ${v.variant} (${formatPKR(v.purchase_price_pkr)})</option>`
+          `<option value="${v.id}">${v.make} ${v.model} ${v.variant} — ${formatPKR(v.purchase_price_pkr)}</option>`
         ).join('');
       });
 
@@ -149,12 +247,28 @@
       if (localStorage.getItem('dw_token')) loadSavedComparisons();
     }
 
+    function setKm(val) {
+      document.getElementById('dailyKmInput').value = val;
+      updateParams();
+    }
+
+    function setMode(mode) {
+      document.getElementById('drivingModeInput').value = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? 'mode-btn py-2 px-2 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition'
+          : 'mode-btn py-2 px-2 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+      });
+      runComparison();
+    }
+
     function updateParams() {
       const km = Number(document.getElementById('dailyKmInput').value);
       const petrol = Number(document.getElementById('petrolInput').value);
-      document.getElementById('dailyKmLabel').textContent = `${km} km/day`;
+      document.getElementById('dailyKmLabel').textContent = km;
       document.getElementById('annualKmLabel').textContent = (km * 365).toLocaleString();
-      document.getElementById('petrolLabel').textContent = `Rs. ${petrol} / L`;
+      document.getElementById('petrolLabel').textContent = petrol;
       runComparison();
     }
 
@@ -178,41 +292,80 @@
       });
       const data = await res.json();
       renderCards(data.comparisons, data.recommendedVehicleId);
+      renderLedger(data.comparisons, data.recommendedVehicleId);
       renderCharts(data.comparisons);
     }
 
     function renderCards(comparisons, recommendedId) {
       const grid = document.getElementById('cardsGrid');
+      const sorted = [...comparisons].sort((a, b) => a.metrics.netEconomicTCO5Yr - b.metrics.netEconomicTCO5Yr);
+      const lowestCost = sorted[0]?.metrics.netEconomicTCO5Yr || 0;
+
       grid.innerHTML = comparisons.map((car) => {
         const isBest = car.id === recommendedId;
         const m = car.metrics;
+        const delta = m.netEconomicTCO5Yr - lowestCost;
+        const monthlyAvg = Math.round(m.netEconomicTCO5Yr / 60);
+
         return `
-          <div class="rounded-xl p-5 border ${isBest ? 'border-emerald-500 bg-slate-900 shadow-lg shadow-emerald-950/30' : 'border-slate-800 bg-slate-900'}">
-            <div class="flex justify-between items-start mb-2">
-              <div>
-                <h3 class="font-bold text-base">${car.make} ${car.model} ${car.variant}</h3>
-                <p class="text-xs text-slate-400">${car.category} • ${car.engine_cc}cc ${car.transmission} • ${m.effectiveKmpl} km/L</p>
+          <div class="bg-white rounded-xl border ${isBest ? 'border-emerald-600 ring-1 ring-emerald-600' : 'border-slate-200'} shadow-sm overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="px-5 py-3 ${isBest ? 'bg-emerald-700 text-white' : 'bg-slate-50 text-slate-600 border-b border-slate-200'} flex items-center justify-between text-xs font-bold uppercase tracking-wider">
+                <span>${car.category} • ${car.engine_cc}cc</span>
+                <span>${isBest ? 'Lowest 5-Yr Cost' : '+' + formatPKR(delta)}</span>
               </div>
-              ${isBest ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">BEST 5-YR VALUE</span>' : ''}
+
+              <div class="p-5">
+                <h3 class="font-display font-extrabold text-lg text-slate-900">${car.make} ${car.model}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${car.variant} • ${car.transmission} • ${m.effectiveKmpl} km/L avg</p>
+
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                  <p class="text-xs font-medium text-slate-500">5-Year Net Ownership Cost</p>
+                  <p class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tabular mt-0.5">${formatPKR(m.netEconomicTCO5Yr)}</p>
+                  <p class="text-xs text-slate-500 mt-1 tabular">Approx. <strong class="text-slate-700">${formatPKR(monthlyAvg)}</strong> / month</p>
+                </div>
+              </div>
             </div>
 
-            <div class="my-4 p-3 rounded-lg bg-slate-950 border border-slate-800">
-              <p class="text-xs text-slate-400">Net 5-Year Economic Cost (Fuel + Maint + Depr.)</p>
-              <p class="text-2xl font-bold ${isBest ? 'text-emerald-400' : 'text-indigo-400'}">${formatPKR(m.netEconomicTCO5Yr)}</p>
-            </div>
-
-            <div class="space-y-2 text-sm">
-              <div class="flex justify-between"><span class="text-slate-400">Showroom Purchase Price</span><span>${formatPKR(m.purchasePrice)}</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">5-Year Fuel Expenditure</span><span>${formatPKR(m.fuelCost5Yr)}</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">5-Year Maintenance</span><span>${formatPKR(m.maintCost5Yr)}</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">5-Year Depreciation Loss</span><span>${formatPKR(m.depreciationLoss5Yr)}</span></div>
-              <div class="flex justify-between pt-2 border-t border-slate-800 text-xs text-slate-400">
-                <span>Est. Resale Value (Year 5)</span><span class="text-slate-200 font-medium">${formatPKR(m.resaleValue5Yr)}</span>
-              </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs">
+              <span class="text-slate-500">Showroom Price</span>
+              <span class="font-bold text-slate-800 tabular">${formatPKR(m.purchasePrice)}</span>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function renderLedger(comparisons, recommendedId) {
+      document.getElementById('ledgerHead').innerHTML = `
+        <tr>
+          <th class="py-3 px-5 font-semibold">Cost Component</th>
+          ${comparisons.map(c => `
+            <th class="py-3 px-5 font-bold text-slate-900">
+              ${c.make} ${c.model}
+              ${c.id === recommendedId ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">BEST</span>' : ''}
+            </th>
+          `).join('')}
+        </tr>
+      `;
+
+      const rows = [
+        { label: 'Showroom Purchase Price', fn: c => formatPKR(c.metrics.purchasePrice) },
+        { label: 'Effective Fuel Economy', fn: c => `${c.metrics.effectiveKmpl} km/L` },
+        { label: '5-Year Fuel Expenditure', fn: c => formatPKR(c.metrics.fuelCost5Yr) },
+        { label: '5-Year Scheduled Maintenance', fn: c => formatPKR(c.metrics.maintCost5Yr) },
+        { label: '5-Year Depreciation Loss', fn: c => formatPKR(c.metrics.depreciationLoss5Yr) },
+        { label: 'Estimated Year-5 Resale Value', fn: c => formatPKR(c.metrics.resaleValue5Yr) },
+        { label: 'Total 5-Year Cash Outflow', fn: c => formatPKR(c.metrics.totalCashOutflow5Yr) },
+        { label: 'Net 5-Year Economic TCO (Fuel + Maint + Depr.)', fn: c => formatPKR(c.metrics.netEconomicTCO5Yr), bold: true }
+      ];
+
+      document.getElementById('ledgerBody').innerHTML = rows.map(row => `
+        <tr class="${row.bold ? 'bg-emerald-50/60 font-bold text-slate-900' : 'hover:bg-slate-50/70'}">
+          <td class="py-3 px-5 text-slate-600 ${row.bold ? 'text-slate-900 font-bold' : ''}">${row.label}</td>
+          ${comparisons.map(c => `<td class="py-3 px-5 ${row.bold && c.id === recommendedId ? 'text-emerald-700' : ''}">${row.fn(c)}</td>`).join('')}
+        </tr>
+      `).join('');
     }
 
     function renderCharts(comparisons) {
@@ -224,15 +377,21 @@
         data: {
           labels,
           datasets: [
-            { label: '5-Yr Fuel', data: comparisons.map(c => c.metrics.fuelCost5Yr), backgroundColor: '#6366f1' },
-            { label: '5-Yr Maintenance', data: comparisons.map(c => c.metrics.maintCost5Yr), backgroundColor: '#10b981' },
-            { label: '5-Yr Depreciation', data: comparisons.map(c => c.metrics.depreciationLoss5Yr), backgroundColor: '#f59e0b' }
+            { label: '5-Yr Fuel', data: comparisons.map(c => c.metrics.fuelCost5Yr), backgroundColor: '#0F172A' },
+            { label: '5-Yr Maintenance', data: comparisons.map(c => c.metrics.maintCost5Yr), backgroundColor: '#047857' },
+            { label: '5-Yr Depreciation', data: comparisons.map(c => c.metrics.depreciationLoss5Yr), backgroundColor: '#D97706' }
           ]
         },
-        options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true } } }
+        options: {
+          responsive: true,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, grid: { color: '#F1F5F9' } }
+          }
+        }
       });
 
-      const colors = ['#6366f1', '#10b981', '#f59e0b'];
+      const colors = ['#047857', '#0F172A', '#D97706'];
       if (cumulativeChartInstance) cumulativeChartInstance.destroy();
       cumulativeChartInstance = new Chart(document.getElementById('cumulativeChart'), {
         type: 'line',
@@ -242,16 +401,24 @@
             label: `${c.make} ${c.model}`,
             data: c.metrics.yearlyBreakdown.map(y => y.cumulativeCashOutflow),
             borderColor: colors[i],
-            tension: 0.25
+            backgroundColor: colors[i],
+            borderWidth: 2.5,
+            tension: 0.2
           }))
         },
-        options: { responsive: true }
+        options: {
+          responsive: true,
+          scales: {
+            x: { grid: { display: false } },
+            y: { grid: { color: '#F1F5F9' } }
+          }
+        }
       });
     }
 
     function openAuthModal(mode) {
       authMode = mode;
-      document.getElementById('authTitle').textContent = mode === 'login' ? 'Log In' : 'Create Account';
+      document.getElementById('authTitle').textContent = mode === 'login' ? 'Sign In to DriveWorth' : 'Create DriveWorth Account';
       document.getElementById('authName').classList.toggle('hidden', mode === 'login');
       document.getElementById('authError').classList.add('hidden');
       document.getElementById('authModal').classList.remove('hidden');
@@ -297,13 +464,13 @@
       const container = document.getElementById('authSection');
       if (user) {
         container.innerHTML = `
-          <span class="text-xs text-slate-300">Signed in as <strong>${user.full_name}</strong></span>
-          <button onclick="logout()" class="px-3 py-1.5 text-xs rounded-lg border border-slate-700 hover:bg-slate-800">Log Out</button>
+          <span class="text-xs text-slate-600">Signed in as <strong class="text-slate-900">${user.full_name}</strong></span>
+          <button onclick="logout()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700">Sign Out</button>
         `;
       } else {
         container.innerHTML = `
-          <button onclick="openAuthModal('login')" class="px-3 py-1.5 text-sm rounded-lg border border-slate-700 hover:bg-slate-800">Log In</button>
-          <button onclick="openAuthModal('register')" class="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium">Sign Up</button>
+          <button onclick="openAuthModal('login')" class="px-3.5 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition">Sign In</button>
+          <button onclick="openAuthModal('register')" class="px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition shadow-sm">Create Account</button>
         `;
       }
     }
@@ -312,7 +479,7 @@
       const token = localStorage.getItem('dw_token');
       if (!token) return openAuthModal('login');
 
-      const title = prompt('Name this comparison (e.g., Daily Office Commute):', 'Commute Comparison');
+      const title = prompt('Name this comparison (e.g., Daily Lahore Commute):', 'Commute Comparison');
       if (!title) return;
 
       const payload = {
@@ -341,15 +508,15 @@
       sec.classList.remove('hidden');
       document.getElementById('savedList').innerHTML = items.length
         ? items.map(item => `
-            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center">
               <div>
-                <p class="font-medium text-slate-200">${item.title}</p>
-                <p class="text-xs text-slate-400">${item.daily_km} km/day • Rs. ${item.petrol_price_pkr}/L • ${item.driving_mode}</p>
+                <p class="font-semibold text-slate-900">${item.title}</p>
+                <p class="text-xs text-slate-500 mt-0.5">${item.daily_km} km/day • Rs. ${item.petrol_price_pkr}/L • ${item.driving_mode}</p>
               </div>
-              <span class="text-xs text-indigo-400">Saved</span>
+              <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Saved</span>
             </div>
           `).join('')
-        : '<p class="text-xs text-slate-500">No saved comparisons yet. Click "+ Save Comparison to Account" above.</p>';
+        : '<p class="text-xs text-slate-500">No saved comparisons yet. Click "Save Comparison" above.</p>';
     }
 
     init();
