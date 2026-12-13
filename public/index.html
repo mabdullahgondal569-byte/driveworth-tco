@@ -217,8 +217,20 @@
       <button onclick="submitAuth()" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">Continue</button>
     </div>
   </div>
-
   <script>
+    const FALLBACK_VEHICLES = [
+      { id: 1, make: 'Suzuki', model: 'Alto', variant: 'VXR AGS', category: 'Hatchback', engine_cc: 658, transmission: 'AGS Auto', purchase_price_pkr: 2894000, city_kmpl: 18.0, highway_kmpl: 22.0, annual_base_maint_pkr: 32000, annual_dep_rate: 0.055 },
+      { id: 2, make: 'Suzuki', model: 'Cultus', variant: 'VXL', category: 'Hatchback', engine_cc: 998, transmission: 'Manual', purchase_price_pkr: 4084000, city_kmpl: 15.5, highway_kmpl: 19.0, annual_base_maint_pkr: 40000, annual_dep_rate: 0.060 },
+      { id: 3, make: 'Suzuki', model: 'Swift', variant: 'GLX CVT', category: 'Hatchback', engine_cc: 1197, transmission: 'CVT Auto', purchase_price_pkr: 4719000, city_kmpl: 14.5, highway_kmpl: 18.0, annual_base_maint_pkr: 48000, annual_dep_rate: 0.065 },
+      { id: 4, make: 'Toyota', model: 'Yaris', variant: 'ATIV X 1.5 CVT', category: 'Sedan', engine_cc: 1496, transmission: 'CVT Auto', purchase_price_pkr: 5649000, city_kmpl: 13.0, highway_kmpl: 16.5, annual_base_maint_pkr: 55000, annual_dep_rate: 0.055 },
+      { id: 5, make: 'Honda', model: 'City', variant: '1.5LS Aspire CVT', category: 'Sedan', engine_cc: 1497, transmission: 'CVT Auto', purchase_price_pkr: 5849000, city_kmpl: 13.2, highway_kmpl: 16.8, annual_base_maint_pkr: 58000, annual_dep_rate: 0.060 },
+      { id: 6, make: 'Hyundai', model: 'Elantra', variant: 'GLS 2.0', category: 'Sedan', engine_cc: 1999, transmission: 'Auto', purchase_price_pkr: 7130000, city_kmpl: 10.5, highway_kmpl: 14.0, annual_base_maint_pkr: 72000, annual_dep_rate: 0.080 },
+      { id: 7, make: 'Toyota', model: 'Corolla', variant: 'Altis X 1.6 SE', category: 'Sedan', engine_cc: 1598, transmission: 'Auto', purchase_price_pkr: 7189000, city_kmpl: 11.5, highway_kmpl: 14.8, annual_base_maint_pkr: 62000, annual_dep_rate: 0.055 },
+      { id: 8, make: 'Honda', model: 'Civic', variant: 'Oriel 1.5 Turbo', category: 'Sedan', engine_cc: 1498, transmission: 'CVT Auto', purchase_price_pkr: 8659000, city_kmpl: 11.0, highway_kmpl: 14.5, annual_base_maint_pkr: 80000, annual_dep_rate: 0.070 },
+      { id: 9, make: 'Kia', model: 'Sportage', variant: 'FWD', category: 'Crossover SUV', engine_cc: 1999, transmission: 'Auto', purchase_price_pkr: 7740000, city_kmpl: 9.5, highway_kmpl: 12.8, annual_base_maint_pkr: 85000, annual_dep_rate: 0.075 },
+      { id: 10, make: 'Haval', model: 'H6', variant: 'HEV Hybrid', category: 'Hybrid SUV', engine_cc: 1499, transmission: 'DHT Hybrid', purchase_price_pkr: 11866500, city_kmpl: 16.5, highway_kmpl: 15.5, annual_base_maint_pkr: 95000, annual_dep_rate: 0.085 }
+    ];
+
     let vehicles = [];
     let authMode = 'login';
     let breakdownChartInstance = null;
@@ -226,10 +238,63 @@
 
     const formatPKR = (num) => 'Rs. ' + Number(num).toLocaleString('en-PK');
 
+    function computeLocalTCO(car, dailyKm, petrolPrice, drivingMode) {
+      const effectiveKmpl = drivingMode === 'city'
+        ? Number(car.city_kmpl)
+        : drivingMode === 'highway'
+          ? Number(car.highway_kmpl)
+          : Number((0.6 * Number(car.city_kmpl) + 0.4 * Number(car.highway_kmpl)).toFixed(2));
+
+      const annualKm = dailyKm * 365;
+      const purchasePrice = Number(car.purchase_price_pkr);
+      const baseMaint = Number(car.annual_base_maint_pkr);
+      const depRate = Number(car.annual_dep_rate);
+
+      let fuelCost5Yr = 0;
+      let maintCost5Yr = 0;
+      let cumulativeCashOutflow = purchasePrice;
+      const yearlyBreakdown = [];
+
+      for (let y = 1; y <= 5; y++) {
+        const yrFuel = Math.round((annualKm / effectiveKmpl) * petrolPrice);
+        const yrMaint = Math.round(baseMaint * Math.pow(1.07, y - 1));
+        fuelCost5Yr += yrFuel;
+        maintCost5Yr += yrMaint;
+        cumulativeCashOutflow += yrFuel + yrMaint;
+        yearlyBreakdown.push({ year: y, cumulativeCashOutflow });
+      }
+
+      const resaleValue5Yr = Math.round(purchasePrice * Math.pow(1 - depRate, 5));
+      const depreciationLoss5Yr = purchasePrice - resaleValue5Yr;
+      const totalCashOutflow5Yr = purchasePrice + fuelCost5Yr + maintCost5Yr;
+      const netEconomicTCO5Yr = fuelCost5Yr + maintCost5Yr + depreciationLoss5Yr;
+
+      return {
+        ...car,
+        metrics: {
+          effectiveKmpl,
+          purchasePrice,
+          fuelCost5Yr,
+          maintCost5Yr,
+          resaleValue5Yr,
+          depreciationLoss5Yr,
+          totalCashOutflow5Yr,
+          netEconomicTCO5Yr,
+          yearlyBreakdown
+        }
+      };
+    }
+
     async function init() {
       renderAuthUI();
-      const res = await fetch('/api/vehicles');
-      vehicles = await res.json();
+      try {
+        const res = await fetch('/api/vehicles');
+        if (!res.ok) throw new Error('API unavailable');
+        const data = await res.json();
+        vehicles = Array.isArray(data) && data.length ? data : FALLBACK_VEHICLES;
+      } catch (err) {
+        vehicles = FALLBACK_VEHICLES;
+      }
 
       [0, 1, 2].forEach((slotIdx) => {
         const select = document.getElementById(`carSelect${slotIdx}`);
@@ -278,22 +343,35 @@
         Number(document.getElementById('carSelect1').value),
         Number(document.getElementById('carSelect2').value)
       ];
-      const payload = {
-        vehicleIds,
-        dailyKm: Number(document.getElementById('dailyKmInput').value),
-        petrolPrice: Number(document.getElementById('petrolInput').value),
-        drivingMode: document.getElementById('drivingModeInput').value
-      };
+      const dailyKm = Number(document.getElementById('dailyKmInput').value);
+      const petrolPrice = Number(document.getElementById('petrolInput').value);
+      const drivingMode = document.getElementById('drivingModeInput').value;
 
-      const res = await fetch('/api/tco/compare', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      renderCards(data.comparisons, data.recommendedVehicleId);
-      renderLedger(data.comparisons, data.recommendedVehicleId);
-      renderCharts(data.comparisons);
+      let comparisons = [];
+      let recommendedVehicleId = null;
+
+      try {
+        const res = await fetch('/api/tco/compare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ vehicleIds, dailyKm, petrolPrice, drivingMode })
+        });
+        if (!res.ok) throw new Error('Compare API error');
+        const data = await res.json();
+        comparisons = data.comparisons;
+        recommendedVehicleId = data.recommendedVehicleId;
+      } catch (err) {
+        comparisons = vehicleIds.map(id => {
+          const car = vehicles.find(v => v.id === id) || vehicles[0];
+          return computeLocalTCO(car, dailyKm, petrolPrice, drivingMode);
+        });
+        const best = [...comparisons].sort((a, b) => a.metrics.netEconomicTCO5Yr - b.metrics.netEconomicTCO5Yr)[0];
+        recommendedVehicleId = best.id;
+      }
+
+      renderCards(comparisons, recommendedVehicleId);
+      renderLedger(comparisons, recommendedVehicleId);
+      renderCharts(comparisons);
     }
 
     function renderCards(comparisons, recommendedId) {
@@ -522,4 +600,5 @@
     init();
   </script>
 </body>
+</html>
 </html>
